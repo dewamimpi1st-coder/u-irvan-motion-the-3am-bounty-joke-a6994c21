@@ -3,7 +3,7 @@
 // to <MAKEFUN_OUTPUT_DIR>/entry.txt (default /output).
 // Node 22 standard library only, no network, fully deterministic.
 
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The winning line: drafted among three candidates and scored on
@@ -26,6 +26,10 @@ try {
 }
 
 writeFileSync(outFile, LINE + "\n", { encoding: "utf8", mode: 0o644 });
+
+// writeFileSync's mode is masked by the process umask, so set 0644
+// explicitly — the entry must be world-readable.
+chmodSync(outFile, 0o644);
 
 // Read it back and refuse to exit 0 unless it holds exactly the line.
 const back = readFileSync(outFile, "utf8");
